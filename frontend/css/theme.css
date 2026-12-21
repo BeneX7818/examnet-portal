@@ -49,3 +49,18 @@ html.dark .success{background:#111827;color:#f3f4f6}
 #subject-dialog select{padding:6px;border:1px solid #cbd5e1;border-radius:8px}
 .subject-row{gap:10px;align-items:center}.subject-row span{flex:1}
 html.dark #subject-dialog select{background:#1f2937;border-color:#374151;color:#f3f4f6}
+
+/* Phones: compact header buttons so they never cover the name */
+.theme-toggle,#db-status-badge{white-space:nowrap;flex-shrink:0}
+@media (max-width:640px){
+  .theme-toggle,#db-status-badge,#admin-logout-btn{font-size:0!important;width:36px;height:36px;padding:0!important;gap:0!important;margin:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  #db-status-badge *{font-size:0!important;margin:0!important}
+  #admin-logout-btn.hidden{display:none}
+  .theme-toggle::before{content:"\263E";font-size:18px}
+  html.dark .theme-toggle::before{content:"\2600"}
+}
+
+/* Brand name: "Net" stays blue in both modes */
+.brand-name{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:#0f172a}
+.brand-name span{color:#2563eb}
+html.dark .brand-name{color:#f9fafb}html.dark .brand-name span{color:#7eb0fb}
