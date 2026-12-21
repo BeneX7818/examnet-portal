@@ -63,7 +63,7 @@
       if (seq !== nameDupSeq) return;   // a newer check replaced this one
 
       if (res.match) {
-        setNameDupStatus('dup', 'Already registered: ' + res.match.full_name + ' is already in ' + room + '. You cannot register twice in the same room.');
+        setNameDupStatus('dup', 'Already submitted: ' + res.match.full_name + ' is already in ' + room + '. You cannot submit twice in the same room.');
       } else if (!res.verified) {
         setNameDupStatus('warn', 'Could not verify duplicates right now. The system will check again when you submit.');
       } else {

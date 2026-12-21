@@ -132,9 +132,6 @@
       const masterRows = studentsData.map((s, idx) => ({
         "No.": idx + 1,
         "Full Name": s.full_name,
-        "Student ID": s.student_id || "",
-        "Username": s.username,
-        "Default Initial Password": s.default_password || DEFAULT_PASS_PATTERN,
         "Course": s.course,
         "Room / Block": s.room_number,
         "Registration Timestamp": new Date(s.created_at).toLocaleString()
@@ -155,9 +152,6 @@
         const sheetRows = grouped[groupKey].map((s, i) => ({
           "Seat No.": i + 1,
           "Full Name": s.full_name,
-          "Student ID": s.student_id || "",
-          "Username": s.username,
-          "Default Initial Password": s.default_password || DEFAULT_PASS_PATTERN,
           "Course": s.course,
           "Room / Block": s.room_number
         }));

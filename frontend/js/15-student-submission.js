@@ -74,7 +74,7 @@
           if (error) {
             alert(friendlyDbError(error, 'Insert'));
             btn.disabled = false;
-            btn.innerText = "Submit Registration";
+            btn.innerText = "Upload files";
             return;
           }
         } catch (err) {
@@ -94,7 +94,7 @@
       setStudentIdBadge(null);
       isStudentIdAvailable = false;
       btn.disabled = false;
-      btn.innerText = "Submit Registration";
+      btn.innerText = "Upload files";
 
       lastCreatedAccount = newRecord;
 
