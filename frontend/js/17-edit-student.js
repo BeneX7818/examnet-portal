@@ -33,7 +33,7 @@
       if (!before || nameKey(before.full_name) !== nameKey(fullName) || before.room_number !== room) {
         const dupEdit = await findNameDuplicate(fullName, room, id);
         if (dupEdit.match) {
-          alert(dupEdit.match.full_name + ' is already registered in ' + room + '. Change the name or the room.');
+          alert(dupEdit.match.full_name + ' already has a submission in ' + room + '. Change the name or the room.');
           return;
         }
       }

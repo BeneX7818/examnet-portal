@@ -85,7 +85,7 @@
 
       // 1) same name in the same room
       if (last.length >= 2 && first.length >= 2 && room) {
-        admSetDup('checking', 'Checking if this name is already registered in ' + room + '...');
+        admSetDup('checking', 'Checking if this name already has a submission in ' + room + '...');
         const res = await findNameDuplicate(admBuildFullName(), room, null);
         if (seq !== admSeq) return;
         if (res.match) admSetDup('dup', 'Already registered: ' + res.match.full_name + ' is already in ' + room + '.');
@@ -215,7 +215,7 @@
     function admDbError(error) {
       const msg = `${error.message || ''} ${error.details || ''}`;
       if (error.code === '23505' || /duplicate key/i.test(msg)) {
-        if (/name_room/i.test(msg)) return 'This name is already registered in that room.';
+        if (/name_room/i.test(msg)) return 'This name already has a submission in that room.';
         if (/student_id/i.test(msg)) return 'That Student ID was just taken. Use another one.';
         if (/username/i.test(msg)) return 'That username was just taken. Use another one.';
         return 'This record already exists.';
@@ -243,10 +243,10 @@
       const blocked = res.error.code === '42501' || /row-level security/i.test(res.error.message || '');
       if (!blocked) return { ok: false, message: admDbError(res.error) };
 
-      // Registration is closed at the database level -> admin function
+      // Submission is closed at the database level -> admin function
       admEl('keywrap').classList.remove('hidden');
       const key = admEl('key').value;
-      if (!key) return { ok: false, message: 'Registration is closed. Enter your Admin Entry Key to add this student.' };
+      if (!key) return { ok: false, message: 'Submission is closed. Enter your Admin Entry Key to add this student.' };
 
       let rpc;
       try {

@@ -28,7 +28,7 @@
         serverPerfBase = t1;
         serverTimeTrusted = true;
       } catch (err) {
-        console.warn('Server time unavailable (run the Registration Deadline SQL):', err && err.message);
+        console.warn('Server time unavailable (run the Submission Deadline SQL):', err && err.message);
       }
     }
 
@@ -81,7 +81,7 @@
       await refreshRegistrationState();
       const st = getRegistrationStatus();
       if (!st.open) {
-        alert('Registration is closed. Your entry was not saved.');
+        alert('Submission is closed. Your files were not saved.');
         return false;
       }
       return true;
@@ -123,8 +123,8 @@
         const base = 'mb-6 rounded-xl border px-4 py-3 text-xs flex items-start gap-3 ';
         if (!st.open) {
           banner.className = base + 'bg-red-500/10 border-red-500/30 text-red-200';
-          title.textContent = 'Registration is closed';
-          if (st.reason === 'manual') sub.textContent = 'Registration is currently closed by the administrator. Please contact your instructor if you still need to register.';
+          title.textContent = 'Submission is closed';
+          if (st.reason === 'manual') sub.textContent = 'Project submission is currently closed by your teacher. Please contact your instructor if you still need to submit.';
           else if (regConfig.closes_at) sub.textContent = 'The deadline was ' + fmtDeadline(regConfig.closes_at) + ' (Philippine time). Please contact your instructor if you still need to register.';
           else sub.textContent = 'Please contact your instructor if you still need to register.';
           form.inert = true;
@@ -135,7 +135,7 @@
           if (st.msLeft !== null) {
             const urgent = st.msLeft < 3600 * 1000;
             banner.className = base + (urgent ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : 'bg-blue-500/10 border-blue-500/30 text-blue-200');
-            title.textContent = 'Registration closes in ' + fmtDuration(st.msLeft);
+            title.textContent = 'Submission closes in ' + fmtDuration(st.msLeft);
             sub.textContent = 'Deadline: ' + fmtDeadline(regConfig.closes_at) + ' (Philippine time). Timing is checked on the server, not your device clock.';
           } else {
             banner.className = 'hidden';
@@ -172,7 +172,7 @@
           note.textContent = 'Server clock not detected. Open Supabase Settings, copy the SQL, and run the "REGISTRATION DEADLINE" block once. Until then the deadline uses each device clock and can be bypassed.';
         } else {
           note.className = 'text-[11px] leading-relaxed rounded-lg border px-3 py-2 bg-emerald-500/10 border-emerald-500/20 text-emerald-300';
-          note.textContent = 'Server clock active: the database itself rejects registrations after the deadline.';
+          note.textContent = 'Server clock active: the database itself rejects submissions after the deadline.';
         }
       }
       if (tog) {
@@ -181,7 +181,7 @@
           tog.textContent = 'Reopen Registration';
         } else {
           tog.className = 'col-span-2 px-4 py-2.5 rounded-xl text-xs font-bold border bg-red-500/10 hover:bg-red-500/20 text-red-300 border-red-500/30';
-          tog.textContent = 'Close Registration Now';
+          tog.textContent = 'Close Submissions Now';
         }
       }
     }
@@ -214,7 +214,7 @@
       const ms = manilaInputToMs(v);
       if (isNaN(ms)) { alert('That date and time is not valid.'); return; }
       const inPast = ms <= nowMs();
-      if (inPast && !confirm('That time has already passed, so registration will close immediately. Continue?')) return;
+      if (inPast && !confirm('That time has already passed, so submissions will close immediately. Continue?')) return;
       regConfig = { closes_at: new Date(ms).toISOString(), manual_closed: inPast ? regConfig.manual_closed : false };
       await saveRegistrationConfig();
     }
@@ -226,7 +226,7 @@
     }
 
     async function toggleManualClose() {
-      if (!regConfig.manual_closed && !confirm('Close registration right now? Students will not be able to submit until you reopen it.')) return;
+      if (!regConfig.manual_closed && !confirm('Close submissions right now? Students will not be able to submit until you reopen it.')) return;
       regConfig = { closes_at: regConfig.closes_at, manual_closed: !regConfig.manual_closed };
       await saveRegistrationConfig();
     }

@@ -88,10 +88,10 @@
 
       // 1. SUMMARY SHEET
       const summaryData = [
-        ["ExamNet System - Master Registration Summary"],
+        ["ExamNet System - Master Submission Summary"],
         ["Generated At:", new Date().toLocaleString()],
         ...(termLabel ? [["Semester:", termLabel]] : []),
-        ["Total Registered Examinees:", studentsData.length],
+        ["Total Submissions:", studentsData.length],
         [],
         ["Course Breakdown"],
         ["Course", "Total Students"]
@@ -134,7 +134,7 @@
         "Full Name": s.full_name,
         "Course": s.course,
         "Room / Block": s.room_number,
-        "Registration Timestamp": new Date(s.created_at).toLocaleString()
+        "Submission Time": new Date(s.created_at).toLocaleString()
       }));
       const masterSheet = XLSX.utils.json_to_sheet(masterRows);
       styleTableSheet(masterSheet);
@@ -163,7 +163,7 @@
       });
 
       const termSlug = termLabel ? '_' + termLabel.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : '';
-      XLSX.writeFile(wb, `ExamNet_${opts.fileTag || 'Registrations'}${termSlug}_${new Date().toISOString().slice(0,10)}.xlsx`);
+      XLSX.writeFile(wb, `ExamNet_${opts.fileTag || 'Submissions'}${termSlug}_${new Date().toISOString().slice(0,10)}.xlsx`);
       return true;
     }
 

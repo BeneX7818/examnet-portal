@@ -124,10 +124,10 @@
       banner.classList.toggle('hidden', !viewingOld);
       if (viewingOld) {
         document.getElementById('term-archived-text').textContent =
-          `You are viewing "${termLabelById(selectedTermId)}", which is not the active semester. New registrations go to "${termLabelById(activeTermId)}". Add Student is disabled here.`;
+          `You are viewing "${termLabelById(selectedTermId)}", which is not the active semester. New submissions go to "${termLabelById(activeTermId)}". Add Student is disabled here.`;
       }
 
-      document.getElementById('reg-term-label-text').textContent = 'Registering for: ' + termLabelById(activeTermId);
+      document.getElementById('reg-term-label-text').textContent = 'Submitting for: ' + termLabelById(activeTermId);
       regLbl.classList.remove('hidden');
     }
 
@@ -189,7 +189,7 @@
           saveLocalTerms(list);
         }
 
-        // Registration opens for the new semester, with no deadline
+        // Submissions open for the new semester, with no deadline
         regConfig = { closes_at: null, manual_closed: false };
         document.getElementById('dl-input').value = '';
         await saveRegistrationConfig();
@@ -199,7 +199,7 @@
         await ensureTermsLoaded();
         await loadRegistrations();
         closeModal('new-term-modal');
-        alert('"' + label + '" is now the active semester. Registration is open with no deadline (set one from Registration Deadline if needed). Previous records were kept under their own semester.');
+        alert('"' + label + '" is now the active semester. Submissions are open with no deadline (set one from Submission Deadline if needed). Previous records were kept under their own semester.');
       } catch (err) {
         setNtError(err.message || 'Could not start the semester.');
       } finally {
@@ -213,7 +213,7 @@
       const id = selectedTermId;
       const label = termLabelById(id);
       if (!id || id === activeTermId) return;
-      if (!confirm('Make "' + label + '" the active semester?\n\nNew student registrations will go into it. Records in other semesters are not changed.')) return;
+      if (!confirm('Make "' + label + '" the active semester?\n\nNew student submissions will go into it. Records in other semesters are not changed.')) return;
       try {
         if (supabaseClient) {
           const { error } = await supabaseClient.rpc('set_active_term', { p_id: id });

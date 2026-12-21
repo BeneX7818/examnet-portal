@@ -88,10 +88,10 @@
       const msg = `${error.message || ''} ${error.details || ''}`;
       if (error.code === '42501' || /row-level security/i.test(msg)) {
         refreshRegistrationState();
-        return 'Registration is closed. Your entry was not saved.';
+        return 'Submission is closed. Your files were not saved.';
       }
       if (error.code === '23505' || /duplicate key/i.test(msg)) {
-        if (/name_room/i.test(msg)) return 'This name is already registered in that room.';
+        if (/name_room/i.test(msg)) return 'This name already has a submission in that room.';
         if (/student_id/i.test(msg)) {
           isStudentIdAvailable = false;
           setStudentIdBadge('taken', 'ID Taken');

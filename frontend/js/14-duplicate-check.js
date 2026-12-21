@@ -58,7 +58,7 @@
       const first = tidyName(document.getElementById('reg-firstname').value);
       if (last.length < 2 || first.length < 2 || !room) { setNameDupStatus(null); return; }
 
-      setNameDupStatus('checking', 'Checking if this name is already registered in ' + room + '...');
+      setNameDupStatus('checking', 'Checking if this name already has a submission in ' + room + '...');
       const res = await findNameDuplicate(full, room, null);
       if (seq !== nameDupSeq) return;   // a newer check replaced this one
 
