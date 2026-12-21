@@ -124,7 +124,7 @@
         if (!st.open) {
           banner.className = base + 'bg-red-500/10 border-red-500/30 text-red-200';
           title.textContent = 'Submission is closed';
-          if (st.reason === 'manual') sub.textContent = 'Project submission is currently closed by your teacher. Please contact your instructor if you still need to submit.';
+          if (st.reason === 'manual') sub.textContent = 'Submission is currently closed by your teacher. Please contact your instructor if you still need to submit.';
           else if (regConfig.closes_at) sub.textContent = 'The deadline was ' + fmtDeadline(regConfig.closes_at) + ' (Philippine time). Please contact your instructor if you still need to register.';
           else sub.textContent = 'Please contact your instructor if you still need to register.';
           form.inert = true;
