@@ -32,3 +32,15 @@ html.dark #subject-dialog,html.dark .viewer{background:#111827;color:#f3f4f6}
 html.dark #subject-dialog input{background:#1f2937;border-color:#374151;color:#f3f4f6}
 html.dark .subject-row{border-color:#374151}
 html.dark .file-row button{color:#93c5fd}html.dark .subject-row button{color:#fca5a5}
+.success{width:min(400px,92vw);border:0;border-radius:18px;padding:28px 24px;text-align:center;background:#fff;color:#1e293b;animation:pop .25s ease-out}
+.success::backdrop{background:#0009}
+.success svg{width:68px;height:68px;margin:0 auto 12px;fill:none;stroke:#059669;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.success path{stroke-dasharray:40;stroke-dashoffset:40;animation:tick .4s .25s forwards}
+.success h2{font-size:1.35rem;font-weight:800}.success .who{font-weight:700;margin-top:6px}.success .what{font-size:12px;opacity:.7}
+.success ul{margin:14px 0;text-align:left;font-size:13px;max-height:140px;overflow:auto}
+.success li{border-top:1px solid #94a3b855;padding:7px 0;overflow-wrap:anywhere}
+.success button{width:100%;margin-top:8px;padding:11px;border-radius:12px;font-weight:700}
+.success .again{background:#2563eb;color:#fff}.success .done{border:1px solid #94a3b8}
+html.dark .success{background:#111827;color:#f3f4f6}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}@keyframes tick{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.success,.success path{animation:none;stroke-dashoffset:0}}

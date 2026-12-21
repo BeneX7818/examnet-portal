@@ -11,7 +11,12 @@ async function handleStudentSubmit(e) {
   const subject = document.getElementById('reg-subject').value;
   if (!subject) return alert('Select a subject first.');
   const picked = [...document.getElementById('reg-files').files];
-  if (!picked.length || picked.length > MAX_FILES) return alert(`Choose 1 to ${MAX_FILES} files.`);
+  const link = document.getElementById('reg-link').value.trim();
+  if (link && !/^https:\/\/(drive|docs)\.google\.com\/[^\s"'<>]+$/.test(link)) return alert('Paste a Google Drive link that starts with https://drive.google.com/');
+  if (!picked.length && !link) return alert('Choose a file or paste your video link.');
+  if (picked.length > MAX_FILES) return alert(`Choose up to ${MAX_FILES} files.`);
+  const video = picked.find(f => f.type.startsWith('video/') || /\.(mp4|m4v|mov|avi|mkv|webm|wmv|flv|3gp|mpe?g|m2ts|mts)$/i.test(f.name));
+  if (video) return alert(`${video.name} is a video. Upload it to Google Drive and paste the link in the Video link field.`);
   const big = picked.find(f => f.size > MAX_MB * 1048576);
   if (big) return alert(`${big.name} is over ${MAX_MB} MB. Compress it and try again.`);
   const btn = document.getElementById('submit-btn');
@@ -29,13 +34,11 @@ async function handleStudentSubmit(e) {
       files.push({ path, name: f.name, size: f.size });
     }
     const { error } = await supabaseClient.from('exam_registrations').insert([{
-      full_name: fullName, username: 'u_' + folder, default_password: '-', course, room_number: room, subject, files,
+      full_name: fullName, username: 'u_' + folder, default_password: '-', course, room_number: room, subject, files, video_link: link || null,
       ...(termsReady && activeTermId ? { term_id: activeTermId } : {})
     }]);
     if (error) return alert(friendlyDbError(error, 'Insert'));
-    document.getElementById('student-form').reset();
-    refreshFullName();
-    alert(`Uploaded. Saved as ${fullName}`);
+    showSuccess(fullName, subject, room, link ? [...files, { name: 'Video (Google Drive link)' }] : files);
     loadRegistrations();
   } catch (err) {
     alert('Connection lost. Try again.');
@@ -93,7 +96,7 @@ function renderTable() {
     <td class="py-3.5 px-6 text-xs">${escapeHtml(s.course)}</td>
     <td class="py-3.5 px-6 text-xs">${escapeHtml(s.room_number)}</td>
     <td class="py-3.5 px-6 text-xs">${escapeHtml(s.subject || '-')}</td>
-    <td class="py-3.5 px-6 text-xs">${(s.files || []).map((f, i) => `<div class="file-row"><span>${escapeHtml(f.name)}</span><button onclick="openFile('${s.id}',${i})">Open</button><button onclick="openFile('${s.id}',${i},true)">Download</button></div>`).join('') || 'No files'}</td>
+    <td class="py-3.5 px-6 text-xs">${(s.files || []).map((f, i) => `<div class="file-row"><span>${escapeHtml(f.name)}</span><button onclick="openFile('${s.id}',${i})">Open</button><button onclick="openFile('${s.id}',${i},true)">Download</button></div>`).join('')}${s.video_link ? `<div class="file-row"><a href="${escapeHtml(s.video_link)}" target="_blank" rel="noopener noreferrer"><b>Open video in Drive</b></a></div>` : ''}${!(s.files || []).length && !s.video_link ? 'No files' : ''}</td>
     <td class="py-3.5 px-6 text-xs">${new Date(s.created_at).toLocaleString()}</td>
     <td class="py-3.5 px-6 text-right">
       <button onclick="openEditStudentModal('${s.id}')" class="p-1.5" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
@@ -101,3 +104,44 @@ function renderTable() {
     </td></tr>`).join('');
   lucide.createIcons();
 }
+
+function showSuccess(name, subject, room, files) {
+  const d = document.createElement('dialog');
+  d.className = 'success';
+  d.innerHTML = `<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg>
+    <h2>Files submitted</h2><p class="who"></p><p class="what"></p><ul></ul>
+    <button type="button" class="again">Submit another subject</button><button type="button" class="done">Done</button>`;
+  d.querySelector('.who').textContent = name;
+  d.querySelector('.what').textContent = `${subject} \u2022 ${room} \u2022 ${new Date().toLocaleString()}`;
+  d.querySelector('ul').append(...files.map(f => {
+    const li = document.createElement('li');
+    li.textContent = f.size === undefined ? f.name : `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
+    return li;
+  }));
+  let again = false;
+  d.querySelector('.again').onclick = () => { again = true; d.close(); };
+  d.querySelector('.done').onclick = () => d.close();
+  d.onclose = () => {
+    d.remove();
+    if (again) { // keep name, course and room
+      document.getElementById('reg-files').value = '';
+      document.getElementById('reg-link').value = '';
+      document.getElementById('reg-subject').value = '';
+      scheduleNameDupCheck();
+      document.getElementById('reg-subject').focus();
+    } else {
+      document.getElementById('student-form').reset();
+      refreshFullName();
+      scheduleNameDupCheck();
+    }
+  };
+  document.body.append(d);
+  d.showModal();
+}
+
+document.getElementById('reg-files').addEventListener('change', e => {
+  if ([...e.target.files].some(f => f.type.startsWith('video/') || /\.(mp4|m4v|mov|avi|mkv|webm|wmv|flv|3gp|mpe?g|m2ts|mts)$/i.test(f.name))) {
+    e.target.value = '';
+    alert('Videos cannot be uploaded here. Upload to Google Drive and paste the link in the Video link field.');
+  }
+});

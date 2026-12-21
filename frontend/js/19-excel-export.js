@@ -134,6 +134,7 @@
         "Full Name": s.full_name,
         "Course": s.course,
         "Subject": s.subject || "",
+        "Video Link": s.video_link || "",
         "Room / Block": s.room_number,
         "Submission Time": new Date(s.created_at).toLocaleString()
       }));
@@ -155,6 +156,7 @@
           "Full Name": s.full_name,
           "Course": s.course,
           "Subject": s.subject || "",
+          "Video Link": s.video_link || "",
           "Room / Block": s.room_number
         }));
 
