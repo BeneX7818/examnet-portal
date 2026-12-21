@@ -133,6 +133,7 @@
         "No.": idx + 1,
         "Full Name": s.full_name,
         "Course": s.course,
+        "Subject": s.subject || "",
         "Room / Block": s.room_number,
         "Submission Time": new Date(s.created_at).toLocaleString()
       }));
@@ -153,6 +154,7 @@
           "Seat No.": i + 1,
           "Full Name": s.full_name,
           "Course": s.course,
+          "Subject": s.subject || "",
           "Room / Block": s.room_number
         }));
 

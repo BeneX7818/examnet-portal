@@ -18,3 +18,7 @@ button.bg-emerald-600{background:#047857!important}
 .viewer>video,.viewer>img,.viewer>iframe,.viewer>audio{width:100%;max-height:75vh;margin-top:8px;object-fit:contain}.viewer>iframe{height:75vh}
 /* removed from the upload workflow */
 [hidden],[onclick*="openAdminAdd"],[onclick*="change-pass-modal"],div:has(>#edit-studentid),div:has(>#edit-username){display:none!important}
+#subject-dialog{width:min(420px,94vw);border:0;border-radius:14px;padding:20px;color:#1e293b}#subject-dialog::backdrop{background:#0008}
+#subject-dialog form{display:flex;gap:8px;margin:12px 0}#subject-dialog input{flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px}
+#subject-dialog form button,.subjects-btn{background:#2563eb;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
+.subjects-btn{font-size:12px}.subject-row{display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;padding:8px 0}.subject-row button{color:#b91c1c;font-weight:700}

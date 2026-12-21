@@ -225,6 +225,11 @@
           </div>
 
           <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2" for="reg-subject">Subject</label>
+            <select id="reg-subject" required onchange="scheduleNameDupCheck()" class="w-full p-3 rounded-xl glass-input text-sm"><option value="">Select subject</option></select>
+          </div>
+
+          <div>
             <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2" for="reg-files">Upload files</label>
             <input type="file" id="reg-files" multiple required accept="video/*,image/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip" class="w-full p-3 rounded-xl glass-input text-sm" />
             <p class="text-xs text-gray-500 mt-1.5">Up to 5 files, 50 MB each, videos included.</p>
@@ -315,6 +320,7 @@
             <i data-lucide="settings-2" class="w-4 h-4"></i>
             Manage Rooms & Courses
           </button>
+          <button type="button" class="subjects-btn" onclick="loadSubjects();document.getElementById('subject-dialog').showModal()">Manage Subjects</button>
 
           <!-- Password Security Opener -->
           <button onclick="openModal('change-pass-modal')" class="px-3.5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 font-semibold text-xs transition flex items-center gap-1.5">
@@ -408,7 +414,7 @@
                 
                 <th class="py-4 px-6">Course</th>
                 <th class="py-4 px-6">Room / Block</th>
-                <th class="py-4 px-6">Files</th><th class="py-4 px-6">Submitted</th>
+                <th class="py-4 px-6">Subject</th><th class="py-4 px-6">Files</th><th class="py-4 px-6">Submitted</th>
                 <th class="py-4 px-6 text-right">Actions</th>
               </tr>
             </thead>
@@ -430,7 +436,7 @@
 
   <!-- FOOTER -->
   <footer class="w-full border-t border-gray-800/80 py-4 text-center text-xs text-gray-500">
-    ExamNet Management System &bull; Default Credentials: ZDSPGC@<span id="footer-year"></span>
+    ExamNet Management System<span id="footer-year" hidden></span>
   </footer>
 
 
@@ -1293,5 +1299,12 @@ grant execute on function public.rename_term(uuid,text) to anon, authenticated;<
   <script src="frontend/js/21-account-image.js"></script>
   <script src="frontend/js/22-helpers.js"></script>
   <script src="frontend/js/23-uploads.js"></script>
+  <script src="frontend/js/24-subjects.js"></script>
+  <dialog id="subject-dialog">
+    <b>Subjects</b>
+    <form onsubmit="addSubject(event)"><input id="subject-name" maxlength="80" placeholder="e.g. IT 101" aria-label="Subject name" required><button>Add</button></form>
+    <div id="subject-items"></div>
+    <button type="button" onclick="this.closest('dialog').close()">Close</button>
+  </dialog>
 </body>
 </html>

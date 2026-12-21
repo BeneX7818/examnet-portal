@@ -11,6 +11,11 @@
     async function findNameDuplicate(fullName, room, excludeId) {
       const key = nameKey(fullName);
       if (!key || !room) return { match: null, verified: true };
+      // Duplicates are per subject.
+      const subject = excludeId
+        ? studentsData.find(s => s.id === excludeId)?.subject
+        : document.getElementById('reg-subject').value;
+      if (!subject) return { match: null, verified: true };
       await ensureTermsLoaded();
       const termId = getCheckTermId();
       let rows;
@@ -19,7 +24,7 @@
           const { data, error } = await termFilter(supabaseClient
             .from('exam_registrations')
             .select('id, full_name')
-            .eq('room_number', room), termId);
+            .eq('room_number', room).eq('subject', subject), termId);
           if (error || !data) return { match: null, verified: false };
           rows = data;
         } catch (e) {

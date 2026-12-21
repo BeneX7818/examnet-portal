@@ -8,6 +8,8 @@ async function handleStudentSubmit(e) {
   if (!(await verifyRegistrationOpen()) || !validateFullName()) return;
   const fullName = document.getElementById('reg-fullname').value.trim();
   const course = document.getElementById('reg-course').value, room = document.getElementById('reg-room').value;
+  const subject = document.getElementById('reg-subject').value;
+  if (!subject) return alert('Select a subject first.');
   const picked = [...document.getElementById('reg-files').files];
   if (!picked.length || picked.length > MAX_FILES) return alert(`Choose 1 to ${MAX_FILES} files.`);
   const big = picked.find(f => f.size > MAX_MB * 1048576);
@@ -17,7 +19,7 @@ async function handleStudentSubmit(e) {
   btn.disabled = true;
   try {
     const dup = await findNameDuplicate(fullName, room, null);
-    if (dup.match || !dup.verified) return alert(dup.match ? 'You already submitted. Ask your teacher to delete your record first.' : 'Could not check for duplicates. Try again.');
+    if (dup.match || !dup.verified) return alert(dup.match ? 'You already submitted for this subject. Ask your teacher to delete your record first.' : 'Could not check for duplicates. Try again.');
     const folder = crypto.randomUUID(), files = [];
     for (const [i, f] of picked.entries()) {
       btn.innerText = `Uploading ${i + 1} of ${picked.length}...`;
@@ -27,7 +29,7 @@ async function handleStudentSubmit(e) {
       files.push({ path, name: f.name, size: f.size });
     }
     const { error } = await supabaseClient.from('exam_registrations').insert([{
-      full_name: fullName, username: 'u_' + folder, default_password: '-', course, room_number: room, files,
+      full_name: fullName, username: 'u_' + folder, default_password: '-', course, room_number: room, subject, files,
       ...(termsReady && activeTermId ? { term_id: activeTermId } : {})
     }]);
     if (error) return alert(friendlyDbError(error, 'Insert'));
@@ -84,12 +86,13 @@ function renderTable() {
   if (!tbody) return;
   const val = (id, d) => document.getElementById(id)?.value || d;
   const q = val('admin-search', '').toLowerCase(), c = val('filter-course', 'ALL'), r = val('filter-room', 'ALL');
-  const rows = studentsData.filter(s => s.full_name.toLowerCase().includes(q) && (c === 'ALL' || s.course === c) && (r === 'ALL' || s.room_number === r));
+  const rows = studentsData.filter(s => `${s.full_name} ${s.subject || ''}`.toLowerCase().includes(q) && (c === 'ALL' || s.course === c) && (r === 'ALL' || s.room_number === r));
   document.getElementById('empty-state').classList.toggle('hidden', rows.length > 0);
   tbody.innerHTML = rows.map(s => `<tr>
     <td class="py-3.5 px-6 font-semibold text-white">${escapeHtml(s.full_name)}</td>
     <td class="py-3.5 px-6 text-xs">${escapeHtml(s.course)}</td>
     <td class="py-3.5 px-6 text-xs">${escapeHtml(s.room_number)}</td>
+    <td class="py-3.5 px-6 text-xs">${escapeHtml(s.subject || '-')}</td>
     <td class="py-3.5 px-6 text-xs">${(s.files || []).map((f, i) => `<div class="file-row"><span>${escapeHtml(f.name)}</span><button onclick="openFile('${s.id}',${i})">Open</button><button onclick="openFile('${s.id}',${i},true)">Download</button></div>`).join('') || 'No files'}</td>
     <td class="py-3.5 px-6 text-xs">${new Date(s.created_at).toLocaleString()}</td>
     <td class="py-3.5 px-6 text-right">
