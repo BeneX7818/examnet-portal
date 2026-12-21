@@ -228,24 +228,24 @@
 
           <div>
             <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2" for="reg-subject">Subject</label>
-            <select id="reg-subject" required onchange="scheduleNameDupCheck()" class="w-full p-3 rounded-xl glass-input text-sm"><option value="">Select subject</option></select>
+            <select id="reg-subject" required onchange="applyRequirement();scheduleNameDupCheck()" class="w-full p-3 rounded-xl glass-input text-sm"><option value="">Select subject</option></select>
           </div>
 
-          <div>
+          <div id="field-link" hidden>
             <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2" for="reg-link">Video link (Google Drive)</label>
             <input type="url" id="reg-link" placeholder="https://drive.google.com/file/d/..." class="w-full p-3 rounded-xl glass-input text-sm" />
             <p class="text-xs text-gray-500 mt-1.5">All videos go here: upload to your Drive, tap Share, choose “Anyone with the link”, then paste the link here.</p>
           </div>
 
-          <div>
+          <div id="field-files" hidden>
             <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2" for="reg-files">Upload files</label>
             <input type="file" id="reg-files" multiple accept="image/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip" class="w-full p-3 rounded-xl glass-input text-sm" />
-            <p class="text-xs text-gray-500 mt-1.5">Documents, slides and images only: up to 5 files, 50 MB each. For videos, use the Video link field.</p>
+            <p class="text-xs text-gray-500 mt-1.5">Documents, slides and images only: up to 5 files, 50 MB each. Videos are not accepted here.</p>
           </div>
 
           <!-- Submit Button -->
           <button type="submit" id="submit-btn" class="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 transition-all transform active:scale-[0.98] shadow-lg shadow-blue-600/30 flex items-center justify-center space-x-2">
-            <span>Upload files</span>
+            <span>Submit</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
@@ -1310,7 +1310,7 @@ grant execute on function public.rename_term(uuid,text) to anon, authenticated;<
   <script src="frontend/js/24-subjects.js"></script>
   <dialog id="subject-dialog">
     <b>Subjects</b>
-    <form onsubmit="addSubject(event)"><input id="subject-name" maxlength="80" placeholder="e.g. IT 101" aria-label="Subject name" required><button>Add</button></form>
+    <form onsubmit="addSubject(event)"><input id="subject-name" maxlength="80" placeholder="e.g. IT 101" aria-label="Subject name" required><select id="subject-need" aria-label="What students submit"><option value="either">Either</option><option value="files">Files only</option><option value="video">Video only</option><option value="both">Files and video</option></select><button>Add</button></form>
     <div id="subject-items"></div>
     <button type="button" onclick="this.closest('dialog').close()">Close</button>
   </dialog>

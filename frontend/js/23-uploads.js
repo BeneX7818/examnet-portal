@@ -10,9 +10,12 @@ async function handleStudentSubmit(e) {
   const course = document.getElementById('reg-course').value, room = document.getElementById('reg-room').value;
   const subject = document.getElementById('reg-subject').value;
   if (!subject) return alert('Select a subject first.');
-  const picked = [...document.getElementById('reg-files').files];
-  const link = document.getElementById('reg-link').value.trim();
+  const need = subjectNeed(); // hidden fields are ignored
+  const picked = need === 'video' ? [] : [...document.getElementById('reg-files').files];
+  const link = need === 'files' ? '' : document.getElementById('reg-link').value.trim();
   if (link && !/^https:\/\/(drive|docs)\.google\.com\/[^\s"'<>]+$/.test(link)) return alert('Paste a Google Drive link that starts with https://drive.google.com/');
+  if ((need === 'files' || need === 'both') && !picked.length) return alert('This subject needs at least one file.');
+  if ((need === 'video' || need === 'both') && !link) return alert('This subject needs your video link.');
   if (!picked.length && !link) return alert('Choose a file or paste your video link.');
   if (picked.length > MAX_FILES) return alert(`Choose up to ${MAX_FILES} files.`);
   const video = picked.find(f => f.type.startsWith('video/') || /\.(mp4|m4v|mov|avi|mkv|webm|wmv|flv|3gp|mpe?g|m2ts|mts)$/i.test(f.name));
@@ -43,7 +46,7 @@ async function handleStudentSubmit(e) {
   } catch (err) {
     alert('Connection lost. Try again.');
   } finally {
-    btn.disabled = false; btn.innerText = 'Upload files';
+    btn.disabled = false; btn.innerText = 'Submit';
   }
 }
 
@@ -127,6 +130,7 @@ function showSuccess(name, subject, room, files) {
       document.getElementById('reg-files').value = '';
       document.getElementById('reg-link').value = '';
       document.getElementById('reg-subject').value = '';
+      applyRequirement();
       scheduleNameDupCheck();
       document.getElementById('reg-subject').focus();
     } else {

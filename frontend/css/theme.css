@@ -44,3 +44,8 @@ html.dark .file-row button{color:#93c5fd}html.dark .subject-row button{color:#fc
 html.dark .success{background:#111827;color:#f3f4f6}
 @keyframes pop{from{opacity:0;transform:scale(.92)}}@keyframes tick{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.success,.success path{animation:none;stroke-dashoffset:0}}
+
+#subject-dialog{width:min(520px,94vw)}#subject-dialog form{flex-wrap:wrap}
+#subject-dialog select{padding:6px;border:1px solid #cbd5e1;border-radius:8px}
+.subject-row{gap:10px;align-items:center}.subject-row span{flex:1}
+html.dark #subject-dialog select{background:#1f2937;border-color:#374151;color:#f3f4f6}
