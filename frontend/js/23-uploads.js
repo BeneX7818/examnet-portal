@@ -90,9 +90,17 @@ deleteRecord = async function (id) {
 function renderTable() {
   const tbody = document.getElementById('student-table-body');
   if (!tbody) return;
+  // Subject options come from the loaded submissions; keep the current pick if it still exists.
+  const subjectFilter = document.getElementById('filter-subject');
+  if (subjectFilter) {
+    const chosen = subjectFilter.value;
+    const names = [...new Set(studentsData.map(s => s.subject).filter(Boolean))].sort();
+    subjectFilter.replaceChildren(new Option('All Subjects', 'ALL'), ...names.map(n => new Option(n, n)));
+    subjectFilter.value = names.includes(chosen) ? chosen : 'ALL';
+  }
   const val = (id, d) => document.getElementById(id)?.value || d;
-  const q = val('admin-search', '').toLowerCase(), c = val('filter-course', 'ALL'), r = val('filter-room', 'ALL');
-  const rows = studentsData.filter(s => `${s.full_name} ${s.subject || ''}`.toLowerCase().includes(q) && (c === 'ALL' || s.course === c) && (r === 'ALL' || s.room_number === r));
+  const q = val('admin-search', '').toLowerCase(), c = val('filter-course', 'ALL'), r = val('filter-room', 'ALL'), sub = val('filter-subject', 'ALL');
+  const rows = studentsData.filter(s => `${s.full_name} ${s.subject || ''}`.toLowerCase().includes(q) && (c === 'ALL' || s.course === c) && (r === 'ALL' || s.room_number === r) && (sub === 'ALL' || s.subject === sub));
   document.getElementById('empty-state').classList.toggle('hidden', rows.length > 0);
   tbody.innerHTML = rows.map(s => `<tr>
     <td class="py-3.5 px-6 font-semibold text-white">${escapeHtml(s.full_name)}</td>
