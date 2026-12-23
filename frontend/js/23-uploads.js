@@ -107,13 +107,14 @@ function renderTable() {
     <td class="py-3.5 px-6 text-xs">${escapeHtml(s.course)}</td>
     <td class="py-3.5 px-6 text-xs">${escapeHtml(s.room_number)}</td>
     <td class="py-3.5 px-6 text-xs">${escapeHtml(s.subject || '-')}</td>
-    <td class="py-3.5 px-6 text-xs">${(s.files || []).map((f, i) => `<div class="file-row"><span>${escapeHtml(f.name)}</span><button onclick="openFile('${s.id}',${i})">Open</button><button onclick="openFile('${s.id}',${i},true)">Download</button></div>`).join('')}${s.video_link ? `<div class="file-row"><a href="${escapeHtml(s.video_link)}" target="_blank" rel="noopener noreferrer"><b>Open video in Drive</b></a></div>` : ''}${!(s.files || []).length && !s.video_link ? 'No files' : ''}</td>
+    <td class="py-3.5 px-6 text-xs">${(s.files || []).map((f, i) => `<div class="file-row"><span>${escapeHtml(f.name)}</span><button onclick="openFile('${s.id}',${i})">Open</button><button onclick="openFile('${s.id}',${i},true)">Download</button></div>`).join('')}${s.video_link ? `<div class="file-row"><a href="${escapeHtml(s.video_link)}" target="_blank" rel="noopener noreferrer"><b>Open video in Drive</b></a></div><div class="video-duration text-gray-400" data-link="${escapeHtml(s.video_link)}"></div>` : ''}${!(s.files || []).length && !s.video_link ? 'No files' : ''}</td>
     <td class="py-3.5 px-6 text-xs">${new Date(s.created_at).toLocaleString()}</td>
     <td class="py-3.5 px-6 text-right">
       <button onclick="openEditStudentModal('${s.id}')" class="p-1.5" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
       <button onclick="deleteRecord('${s.id}')" class="p-1.5 text-red-400" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
     </td></tr>`).join('');
   lucide.createIcons();
+  fillDurations();
 }
 
 function showSuccess(name, subject, room, files) {
