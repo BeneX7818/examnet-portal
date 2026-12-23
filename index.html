@@ -1202,7 +1202,112 @@ end;
 $$;
 
 revoke all on function public.rename_term(uuid,text) from public;
-grant execute on function public.rename_term(uuid,text) to anon, authenticated;</pre>
+grant execute on function public.rename_term(uuid,text) to anon, authenticated;
+-- Run once in the Supabase SQL Editor.
+alter table public.exam_registrations add column if not exists files jsonb not null default '[]';
+
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('submissions', 'submissions', false, 52428800)
+on conflict (id) do nothing;
+
+drop policy if exists "students upload" on storage.objects;
+create policy "students upload" on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'submissions');
+drop policy if exists "teacher reads" on storage.objects;
+create policy "teacher reads" on storage.objects for select to authenticated
+  using (bucket_id = 'submissions' and auth.jwt() ->> 'email' = 'teacher@examnet.local');
+drop policy if exists "teacher deletes" on storage.objects;
+create policy "teacher deletes" on storage.objects for delete to authenticated
+  using (bucket_id = 'submissions' and auth.jwt() ->> 'email' = 'teacher@examnet.local');
+-- Run once in the Supabase SQL Editor, after 006.
+create table if not exists public.subjects (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique check (length(trim(name)) between 1 and 80),
+  created_at timestamptz not null default now()
+);
+alter table public.subjects enable row level security;
+grant select on public.subjects to anon, authenticated;
+grant insert, delete on public.subjects to authenticated;
+
+drop policy if exists "anyone reads subjects" on public.subjects;
+create policy "anyone reads subjects" on public.subjects for select using (true);
+drop policy if exists "teacher adds subjects" on public.subjects;
+create policy "teacher adds subjects" on public.subjects for insert to authenticated
+  with check (auth.jwt() ->> 'email' = 'teacher@examnet.local');
+drop policy if exists "teacher removes subjects" on public.subjects;
+create policy "teacher removes subjects" on public.subjects for delete to authenticated
+  using (auth.jwt() ->> 'email' = 'teacher@examnet.local');
+
+alter table public.exam_registrations add column if not exists subject text;
+
+-- One submission per student per SUBJECT (was: per room), each semester.
+drop index if exists public.exam_registrations_name_room_key;
+create unique index if not exists exam_registrations_name_subject_key
+  on public.exam_registrations (term_id, room_number, lower(full_name), subject)
+  where subject is not null;
+-- Run once in the Supabase SQL Editor, after 007.
+alter table public.exam_registrations add column if not exists video_link text;
+alter table public.exam_registrations drop constraint if exists video_link_is_drive;
+alter table public.exam_registrations add constraint video_link_is_drive
+  check (video_link is null or video_link ~ '^https://(drive|docs)\.google\.com/[^\s"''&lt;>]+$');
+-- Run once in the Supabase SQL Editor, after 008.
+alter table public.subjects add column if not exists requirement text not null default 'either'
+  check (requirement in ('files', 'video', 'both', 'either'));
+grant update on public.subjects to authenticated;
+drop policy if exists "teacher edits subjects" on public.subjects;
+create policy "teacher edits subjects" on public.subjects for update to authenticated
+  using (auth.jwt() ->> 'email' = 'teacher@examnet.local')
+  with check (auth.jwt() ->> 'email' = 'teacher@examnet.local');
+-- Private records: only the teacher login can read or change them.
+alter table public.exam_registrations drop constraint if exists exam_registrations_name_key;
+drop index if exists public.exam_registrations_name_key;
+-- Yes/no duplicate check, so students never need to read the records.
+create or replace function public.has_submission(p_name text, p_room text, p_subject text)
+returns boolean language sql stable security definer set search_path = public as $$
+  with wanted as (
+    select string_agg(w, ' ' order by w collate "C") as k
+    from regexp_split_to_table(regexp_replace(upper(p_name), '[^[:alpha:][:space:]]', ' ', 'g'), '\s+') w
+    where w &lt;> ''
+  )
+  select exists (
+    select 1 from public.exam_registrations r, wanted
+    where r.room_number = p_room and r.subject = p_subject
+      and r.term_id = (select id from public.exam_terms where is_active limit 1)
+      and (select string_agg(w, ' ' order by w collate "C")
+           from regexp_split_to_table(regexp_replace(upper(r.full_name), '[^[:alpha:][:space:]]', ' ', 'g'), '\s+') w
+           where w &lt;> '') = wanted.k
+  );
+$$;
+grant execute on function public.has_submission(text, text, text) to anon, authenticated;
+-- Only the teacher can read the records.
+begin;
+drop policy if exists "Allow public selects" on public.exam_registrations;
+drop policy if exists "Teacher reads records" on public.exam_registrations;
+create policy "Teacher reads records" on public.exam_registrations
+  for select to authenticated
+  using (auth.jwt() ->> 'email' = 'teacher@examnet.local');
+commit;
+drop policy if exists "Allow public updates" on public.exam_registrations;
+drop policy if exists "Allow public deletes" on public.exam_registrations;
+drop policy if exists "Allow public upsert exam_config" on public.exam_config;
+drop policy if exists "Allow public update exam_config" on public.exam_config;
+drop policy if exists "Teacher updates" on public.exam_registrations;
+create policy "Teacher updates" on public.exam_registrations for update to authenticated
+  using (auth.jwt() ->> 'email' = 'teacher@examnet.local')
+  with check (auth.jwt() ->> 'email' = 'teacher@examnet.local');
+drop policy if exists "Teacher deletes" on public.exam_registrations;
+create policy "Teacher deletes" on public.exam_registrations for delete to authenticated
+  using (auth.jwt() ->> 'email' = 'teacher@examnet.local');
+drop policy if exists "Teacher adds config" on public.exam_config;
+create policy "Teacher adds config" on public.exam_config for insert to authenticated
+  with check (auth.jwt() ->> 'email' = 'teacher@examnet.local');
+drop policy if exists "Teacher updates config" on public.exam_config;
+create policy "Teacher updates config" on public.exam_config for update to authenticated
+  using (auth.jwt() ->> 'email' = 'teacher@examnet.local')
+  with check (auth.jwt() ->> 'email' = 'teacher@examnet.local');
+revoke execute on function public.start_new_term(text) from public, anon;
+revoke execute on function public.set_active_term(uuid) from public, anon;
+revoke execute on function public.rename_term(uuid, text) from public, anon;</pre>
         </div>
 
         <div class="flex items-center justify-end space-x-3 pt-2">
